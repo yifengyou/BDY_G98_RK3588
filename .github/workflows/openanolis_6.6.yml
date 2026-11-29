@@ -8,7 +8,8 @@ on:
       - master
     paths:
       - '.github/workflows/openanolis_6.6.yml'
-      - 'openanolis_6.6_image.sh'
+      - 'kdevbuild/openanolis_6.6_image.sh'
+      - 'kdevbuild/board.env'
 
 
 env:

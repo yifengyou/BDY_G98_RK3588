@@ -7,6 +7,9 @@
 
 set -euxo pipefail
 
+# 板级单点配置：换板适配请改 kdevbuild/board.env（详见 README「换板适配」）
+source "$(dirname "$0")/board.env"
+
 WORKDIR=$(pwd)
 export DEBIAN_FRONTEND=noninteractive
 
@@ -55,9 +58,9 @@ mkdir -p "${WORKDIR}/release"
 echo ">>> [2/7] 下载并部署 U-Boot..."
 cd "${WORKDIR}"
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-uboot/releases/download/bdy-g98-uboot/BDY_G98_UBOOT.zip
-unzip -o BDY_G98_UBOOT.zip
-mv RKDevTool_Release_v3.37/uboot.img "${WORKDIR}/release/uboot.img"
+wget -c ${BOARD_GH}/${BOARD_UBOOT2017_REPO}/releases/download/${BOARD_UBOOT2017_TAG}/${BOARD_UBOOT2017_IMG}
+ls -alh ${BOARD_UBOOT2017_IMG}
+mv ${BOARD_UBOOT2017_IMG} "${WORKDIR}/release/uboot.img"
 
 ls -alh "${WORKDIR}/release/uboot.img"
 md5sum "${WORKDIR}/release/uboot.img"
@@ -101,7 +104,7 @@ make ARCH=arm64 \
   KBUILD_BUILD_USER="builder" \
   KBUILD_BUILD_HOST="kdevbuilder" \
   LOCALVERSION=-kdev \
-  bdy_g98_rk3588_defconfig
+  ${BOARD_DEFCONFIG}
 
 # 自动处理新增/删除的配置项，保持 .config 与 Kconfig 同步
 make ARCH=arm64 \
@@ -181,7 +184,7 @@ md5sum arch/arm64/boot/Image
 cp -a arch/arm64/boot/Image "${WORKDIR}/release/Image-develop-6.6-kdev"
 
 # --- 设备树 ---
-DTB_PATH="./arch/arm64/boot/dts/rockchip/rk3588-bdy-g98.dtb"
+DTB_PATH="./arch/arm64/boot/dts/rockchip/${BOARD_DTB}"
 ls -alh "${DTB_PATH}"
 md5sum "${DTB_PATH}"
 cp -a "${DTB_PATH}" "${WORKDIR}/release/"

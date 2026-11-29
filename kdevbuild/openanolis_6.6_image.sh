@@ -2,12 +2,15 @@
 
 set -euxo pipefail
 
+# 板级单点配置：换板适配请改 kdevbuild/board.env（详见 README「换板适配」）
+source "$(dirname "$0")/board.env"
+
 WORKDIR=$(pwd)
 export DEBIAN_FRONTEND=noninteractive
 
 LOG_FILE="${WORKDIR}/build.log"
 exec > >(tee -a "$LOG_FILE") 2>&1
-export BUILD_TAG="BDY_G98_OpenAnolis-6.6_${set_rootfs}"
+export BUILD_TAG="${BOARD_ID_U}_OpenAnolis-6.6_${set_rootfs}"
 
 #==========================================================================#
 #                        init build env                                    #
@@ -78,9 +81,9 @@ cd ${WORKDIR}
 mkdir -p kernel
 cd kernel
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-uboot-mainline/releases/download/bdy-g98-uboot/uboot-g98_only-emmc.img
-ls -alh uboot-g98_only-emmc.img
-mv uboot-g98_only-emmc.img ${WORKDIR}/rockdev/uboot.img
+wget -c ${BOARD_GH}/${BOARD_UBOOT_MAINLINE_REPO}/releases/download/${BOARD_UBOOT_MAINLINE_TAG}/${BOARD_UBOOT_MAINLINE_IMG}
+ls -alh ${BOARD_UBOOT_MAINLINE_IMG}
+mv ${BOARD_UBOOT_MAINLINE_IMG} ${WORKDIR}/rockdev/uboot.img
 ls -alh ${WORKDIR}/rockdev/uboot.img
 md5sum ${WORKDIR}/rockdev/uboot.img
 
@@ -92,38 +95,38 @@ cd ${WORKDIR}
 mkdir -p kernel
 cd kernel
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-opencloudos/releases/download/OpenCloudOS_linux-6.6/Image-6.6.119-kdev
-ls -alh Image-6.6.119-kdev
-md5sum Image-6.6.119-kdev
+wget -c ${BOARD_GH}/${KERNEL_REPO_OPENANOLIS}/releases/download/${KERNEL_TAG_OPENANOLIS}/Image-6.6.102-kdev
+ls -alh Image-6.6.102-kdev
+md5sum Image-6.6.102-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-opencloudos/releases/download/OpenCloudOS_linux-6.6/config-6.6.119-kdev
-ls -alh config-6.6.119-kdev
-md5sum config-6.6.119-kdev
+wget -c ${BOARD_GH}/${KERNEL_REPO_OPENANOLIS}/releases/download/${KERNEL_TAG_OPENANOLIS}/config-6.6.102-kdev
+ls -alh config-6.6.102-kdev
+md5sum config-6.6.102-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-opencloudos/releases/download/OpenCloudOS_linux-6.6/System.map-6.6.119-kdev
-ls -alh System.map-6.6.119-kdev
-md5sum System.map-6.6.119-kdev
+wget -c ${BOARD_GH}/${KERNEL_REPO_OPENANOLIS}/releases/download/${KERNEL_TAG_OPENANOLIS}/System.map-6.6.102-kdev
+ls -alh System.map-6.6.102-kdev
+md5sum System.map-6.6.102-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-opencloudos/releases/download/OpenCloudOS_linux-6.6/rk3588-bdy-g98.dtb
-ls -alh rk3588-bdy-g98.dtb
-md5sum rk3588-bdy-g98.dtb
+wget -c ${BOARD_GH}/${KERNEL_REPO_OPENANOLIS}/releases/download/${KERNEL_TAG_OPENANOLIS}/${BOARD_DTB}
+ls -alh ${BOARD_DTB}
+md5sum ${BOARD_DTB}
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-opencloudos/releases/download/OpenCloudOS_linux-6.6/kos-6.6.119-kdev.tar.gz
-ls -alh kos-6.6.119-kdev.tar.gz
-md5sum kos-6.6.119-kdev.tar.gz
-tar -xf kos-6.6.119-kdev.tar.gz
+wget -c ${BOARD_GH}/${KERNEL_REPO_OPENANOLIS}/releases/download/${KERNEL_TAG_OPENANOLIS}/kos-6.6.102-kdev.tar.gz
+ls -alh kos-6.6.102-kdev.tar.gz
+md5sum kos-6.6.102-kdev.tar.gz
+tar -xf kos-6.6.102-kdev.tar.gz
 du -sh kos
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-opencloudos/releases/download/OpenCloudOS_linux-6.6/kernel-devel-6.6.119-kdev.tar.gz
-ls -alh kernel-devel-6.6.119-kdev.tar.gz
-md5sum kernel-devel-6.6.119-kdev.tar.gz
-tar -xf kernel-devel-6.6.119-kdev.tar.gz
+wget -c ${BOARD_GH}/${KERNEL_REPO_OPENANOLIS}/releases/download/${KERNEL_TAG_OPENANOLIS}/kernel-devel-6.6.102-kdev.tar.gz
+ls -alh kernel-devel-6.6.102-kdev.tar.gz
+md5sum kernel-devel-6.6.102-kdev.tar.gz
+tar -xf kernel-devel-6.6.102-kdev.tar.gz
 du -sh kernel-devel
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-opencloudos/releases/download/OpenCloudOS_linux-6.6/kernel-headers-6.6.119-kdev.tar.gz
-ls -alh kernel-headers-6.6.119-kdev.tar.gz
-md5sum kernel-headers-6.6.119-kdev.tar.gz
-tar -xf kernel-headers-6.6.119-kdev.tar.gz
+wget -c ${BOARD_GH}/${KERNEL_REPO_OPENANOLIS}/releases/download/${KERNEL_TAG_OPENANOLIS}/kernel-headers-6.6.102-kdev.tar.gz
+ls -alh kernel-headers-6.6.102-kdev.tar.gz
+md5sum kernel-headers-6.6.102-kdev.tar.gz
+tar -xf kernel-headers-6.6.102-kdev.tar.gz
 du -sh kernel-headers
 
 # ============================================================
@@ -199,14 +202,14 @@ umount -l /mnt
 # 生成boot.img
 # ============================================================
 dd if=/dev/zero of=boot.img bs=1M count=256
-mkfs.ext2 -U 7A3F0000-0000-446A-8000-702F00006273 -L kdevboot boot.img
+mkfs.ext2 -U ${BOARD_UUID_BOOT} -L kdevboot boot.img
 mount boot.img /mnt
 
 mkdir -p /mnt/dtb
-cp -a rk3588-bdy-g98.dtb /mnt/dtb/
-cp -f Image-6.6.119-kdev /mnt/vmlinuz-oc-6.6-kdev
-cp -f config-6.6.119-kdev /mnt/config-6.6.119-kdev
-cp -f System.map-6.6.119-kdev /mnt/System.map-6.6.119-kdev
+cp -a ${BOARD_DTB} /mnt/dtb/
+cp -f Image-6.6.102-kdev /mnt/vmlinuz-oc-6.6-kdev
+cp -f config-6.6.102-kdev /mnt/config-6.6.102-kdev
+cp -f System.map-6.6.102-kdev /mnt/System.map-6.6.102-kdev
 touch /mnt/initrd.img-oc-6.6-kdev
 
 cat >/mnt/extlinux.conf <<EOF
@@ -226,14 +229,14 @@ timeout 90
 label normal
 	menu label Linux kernel oc-6.6-kdev
 	linux vmlinuz-oc-6.6-kdev
-	fdt /dtb/rk3588-bdy-g98.dtb
-	append root=PARTUUID=614e0000-0000-4b53-8000-1d28000054a9 rw console=ttyS2,1500000 console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M systemd.mask=systemd-growfs@-.service rockchip.dmc_freq=528000 video=HDMI-A-1:1920x1080@60
+	fdt /dtb/${BOARD_DTB}
+	append root=PARTUUID=${BOARD_PARTUUID} rw console=${BOARD_CONSOLE} console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M systemd.mask=systemd-growfs@-.service rockchip.dmc_freq=528000 video=HDMI-A-1:1920x1080@60
 
 label single
 	menu label Linux kernel oc-6.6-kdev (rescue target)
 	linux vmlinuz-oc-6.6-kdev
-	fdt /dtb/rk3588-bdy-g98.dtb
-	append root=PARTUUID=614e0000-0000-4b53-8000-1d28000054a9 rw console=ttyS2,1500000 console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M single
+	fdt /dtb/${BOARD_DTB}
+	append root=PARTUUID=${BOARD_PARTUUID} rw console=${BOARD_CONSOLE} console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M single
 
 EOF
 
@@ -282,16 +285,16 @@ ls -alh ${WORKDIR}/rockchip-tools.git
 
 mkdir -p ${WORKDIR}/release
 mkdir -p ${WORKDIR}/rockdev_img_tmp
-cp -a ${WORKDIR}/rockchip-tools.git/RKDevTool-v3.37-G98-RK3588 \
-  ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588
-mkdir -p ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588/Image/
+cp -a ${WORKDIR}/rockchip-tools.git/${BOARD_RKDEVTOOL_DIR} \
+  ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}
+mkdir -p ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}/Image/
 
-cp -a ${WORKDIR}/rockdev/uboot.img ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588/Image/
-cp -a ${WORKDIR}/rockdev/boot.img ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588/Image/
-cp -a ${WORKDIR}/rockdev/rootfs.img ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588/Image/
+cp -a ${WORKDIR}/rockdev/uboot.img ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}/Image/
+cp -a ${WORKDIR}/rockdev/boot.img ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}/Image/
+cp -a ${WORKDIR}/rockdev/rootfs.img ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}/Image/
 
 cd ${WORKDIR}/rockdev_img_tmp/
-rar a ${WORKDIR}/release/${BUILD_TAG} RKDevTool-v3.37-G98-RK3588
+rar a ${WORKDIR}/release/${BUILD_TAG} ${BOARD_RKDEVTOOL_DIR}
 cd ${WORKDIR}/release/
 sha256sum ${BUILD_TAG}
 

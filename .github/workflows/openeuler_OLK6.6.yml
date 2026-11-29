@@ -8,7 +8,8 @@ on:
       - master
     paths:
       - '.github/workflows/openeuler_OLK6.6.yml'
-      - 'openeuler_olk6.6_image.sh'
+      - 'kdevbuild/openeuler_olk6.6_image.sh'
+      - 'kdevbuild/board.env'
 
 
 env:

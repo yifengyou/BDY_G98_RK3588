@@ -1,4 +1,4 @@
-# 彼度云 BYD-G98(BYD-Z98)
+# 彼度云 BDY-G98(BDY-Z98)
 
 ![](./images/49007261450600.png)
 
@@ -15,8 +15,7 @@
   * [ophub 飞牛](docs/刷机指引/ophub_fnos.md)
   * [ophub openwrt](docs/刷机指引/ophub_openwrt.md)
   * [原厂wayos](docs/刷机指引/原厂wayos.md)
-  * [SPI recovery固件刷写](docs/刷机指引/spi_recovery.md)
-  * [EMMC recovery固件刷写](docs/刷机指引/emmc_recovery.md)
+  * [Recovery固件刷写（SPI）](docs/刷机指引/recovery.md)
   * [android12固件](docs/刷机指引/android12.md)
   * [android13固件](docs/刷机指引/android13.md)
   * [android14固件](docs/刷机指引/android14.md)
@@ -32,6 +31,22 @@
   * [edk2 uefi适配](docs/适配记录/edk2_uefi.md)
 * [外壳机箱](docs/外壳机箱.md)
 * [需求清单](docs/需求清单.md)
+
+
+## 换板适配（board.env 单点配置）
+
+整套构建系统的板级参数集中在 [kdevbuild/board.env](kdevbuild/board.env)：板标识、defconfig/dtb、分区 UUID、串口控制台，以及 U-Boot / Recovery / 各发行版内核子仓的供应链坐标。换板时先改它，再按下表补齐少量改动：
+
+| 改动点 | 说明 |
+| :-- | :-- |
+| `kdevbuild/board.env` | 板标识与供应链坐标（核心单点） |
+| `README.md` | 标题与参数规格表 |
+| 各子仓 `kdev-build.sh` | 顶部「板级变量区」（fork 改名后逐仓修改） |
+| `recovery_uboot{2017,2026}/` | `spi_full_disk.img` 底盘与 `recovery/` RKDevTool 模板目录 |
+| `docs/` | `刷机指引/recovery.md`、`固件列表.md` 下载链接 |
+| `.github/workflows/` | recovery 固件 release tag 与产物名（`recovery_uboot*.yml`） |
+
+> 本板出厂标配 SPI Nor Flash 启动（32MB）。SPI 与 eMMC 引脚互斥、物理上二选一，固件仅提供 SPI 单路（原 EMMC 测试固件已下线）。
 
 
 ## 参数规格

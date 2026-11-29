@@ -2,6 +2,9 @@
 
 set -xe
 
+# 板级单点配置：换板适配请改 kdevbuild/board.env（详见 README「换板适配」）
+source "$(dirname "$0")/../kdevbuild/board.env"
+
 WORKDIR=`pwd`
 TIMESTAMP=$(date +%Y%m%d)
 
@@ -9,33 +12,20 @@ TIMESTAMP=$(date +%Y%m%d)
 rm -rf output
 mkdir output
 
-# spi
-cd ${WORKDIR}/only-spi
-rm -rf uboot-g98_only-spi.img recovery-g98_only-spi.img rk3588_spl_loader_v1.21.114_only-spi.bin
-wget -c https://jiashu.1win.eu.org/https://github.com/yifengyou/BDY_G98_RK3588-uboot/releases/download/bdy-g98-uboot/rk3588_spl_loader_v1.21.114_only-spi.bin
-wget -c https://jiashu.1win.eu.org/https://github.com/yifengyou/BDY_G98_RK3588-uboot/releases/download/bdy-g98-uboot/uboot-g98_only-spi.img
-wget -c https://jiashu.1win.eu.org/https://github.com/yifengyou/BDY_G98_RK3588-kernel/releases/download/bdy-g98-recovery/recovery-g98_only-spi.img
+# SPI 单路（出厂标配 SPI Nor Flash；SPI 与 eMMC 引脚互斥，不提供 eMMC 固件）
+cd ${WORKDIR}/recovery
+rm -f ${BOARD_UBOOT2017_IMG} ${BOARD_RECOVERY_IMG} ${BOARD_UBOOT2017_LOADER}
+# GitHub 直连受限，经加速前缀下载（与历史构建一致）
+wget -c https://jiashu.1win.eu.org/${BOARD_GH}/${BOARD_UBOOT2017_REPO}/releases/download/${BOARD_UBOOT2017_TAG}/${BOARD_UBOOT2017_LOADER}
+wget -c https://jiashu.1win.eu.org/${BOARD_GH}/${BOARD_UBOOT2017_REPO}/releases/download/${BOARD_UBOOT2017_TAG}/${BOARD_UBOOT2017_IMG}
+wget -c https://jiashu.1win.eu.org/${BOARD_GH}/${BOARD_RECOVERY_REPO}/releases/download/${BOARD_RECOVERY_TAG}/${BOARD_RECOVERY_IMG}
 
-zip -r ${WORKDIR}/output/G98-Recovery_ONLY-SPI.zip ./*
-cp -a ${WORKDIR}/output/G98-Recovery_ONLY-SPI.zip  ${WORKDIR}/output/G98-Recovery_ONLY-SPI_${TIMESTAMP}.zip
+zip -r ${WORKDIR}/output/${BOARD_RECOVERY_ZIP} ./*
+cp -a ${WORKDIR}/output/${BOARD_RECOVERY_ZIP} ${WORKDIR}/output/${BOARD_CODE}-Recovery_${TIMESTAMP}.zip
 
 cp ${WORKDIR}/spi_full_disk.img ${WORKDIR}/output/spi_full_disk.img
-dd if=uboot-g98_only-spi.img of=${WORKDIR}/output/spi_full_disk.img bs=512 seek=2048 conv=notrunc
-dd if=recovery-g98_only-spi.img of=${WORKDIR}/output/spi_full_disk.img bs=512 seek=8192 conv=notrunc
-cp -a ${WORKDIR}/output/spi_full_disk.img  ${WORKDIR}/output/spi_full_disk_${TIMESTAMP}.img
-
-# emmc
-cd ${WORKDIR}/only-emmc
-rm -rf uboot-g98_only-emmc.img recovery-g98_only-emmc.img rk3588_spl_loader_v1.21.114_only-emmc.bin
-wget -c https://jiashu.1win.eu.org/https://github.com/yifengyou/BDY_G98_RK3588-uboot/releases/download/bdy-g98-uboot/rk3588_spl_loader_v1.21.114_only-emmc.bin
-wget -c https://jiashu.1win.eu.org/https://github.com/yifengyou/BDY_G98_RK3588-uboot/releases/download/bdy-g98-uboot/uboot-g98_only-emmc.img
-wget -c https://jiashu.1win.eu.org/https://github.com/yifengyou/BDY_G98_RK3588-kernel/releases/download/bdy-g98-recovery/recovery-g98_only-emmc.img
-zip -r ${WORKDIR}/output/G98-Recovery_ONLY-EMMC.zip ./*
-cp -a ${WORKDIR}/output/G98-Recovery_ONLY-EMMC.zip  ${WORKDIR}/output/G98-Recovery_ONLY-EMMC_${TIMESTAMP}.zip
-
-cp ${WORKDIR}/spi_full_disk.img ${WORKDIR}/output/emmc_full_disk.img
-dd if=uboot-g98_only-emmc.img    of=${WORKDIR}/output/emmc_full_disk.img bs=512 seek=2048 conv=notrunc
-dd if=recovery-g98_only-emmc.img of=${WORKDIR}/output/emmc_full_disk.img bs=512 seek=8192 conv=notrunc
-cp -a ${WORKDIR}/output/emmc_full_disk.img  ${WORKDIR}/output/emmc_full_disk_${TIMESTAMP}.img
+dd if=${BOARD_UBOOT2017_IMG} of=${WORKDIR}/output/spi_full_disk.img bs=512 seek=2048 conv=notrunc
+dd if=${BOARD_RECOVERY_IMG} of=${WORKDIR}/output/spi_full_disk.img bs=512 seek=8192 conv=notrunc
+cp -a ${WORKDIR}/output/spi_full_disk.img ${WORKDIR}/output/spi_full_disk_${TIMESTAMP}.img
 
 echo "All done!"

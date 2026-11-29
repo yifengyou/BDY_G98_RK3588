@@ -2,12 +2,15 @@
 
 set -euxo pipefail
 
+# 板级单点配置：换板适配请改 kdevbuild/board.env（详见 README「换板适配」）
+source "$(dirname "$0")/board.env"
+
 WORKDIR=$(pwd)
 export DEBIAN_FRONTEND=noninteractive
 
 LOG_FILE="${WORKDIR}/build.log"
 exec > >(tee -a "$LOG_FILE") 2>&1
-export BUILD_TAG="BDY_G98_linux-stable_${set_rootfs}"
+export BUILD_TAG="${BOARD_ID_U}_linux-stable_${set_rootfs}"
 
 #==========================================================================#
 #                        init build env                                    #
@@ -78,9 +81,9 @@ cd ${WORKDIR}
 mkdir -p linux-stable
 cd linux-stable
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-uboot-mainline/releases/download/bdy-g98-uboot/uboot-g98_only-emmc.img
-ls -alh uboot-g98_only-emmc.img
-mv uboot-g98_only-emmc.img ${WORKDIR}/rockdev/uboot.img
+wget -c ${BOARD_GH}/${BOARD_UBOOT_MAINLINE_REPO}/releases/download/${BOARD_UBOOT_MAINLINE_TAG}/${BOARD_UBOOT_MAINLINE_IMG}
+ls -alh ${BOARD_UBOOT_MAINLINE_IMG}
+mv ${BOARD_UBOOT_MAINLINE_IMG} ${WORKDIR}/rockdev/uboot.img
 ls -alh ${WORKDIR}/rockdev/uboot.img
 md5sum ${WORKDIR}/rockdev/uboot.img
 
@@ -92,23 +95,23 @@ cd ${WORKDIR}
 mkdir -p linux-stable
 cd linux-stable
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-linux-stable/releases/download/linux_stable_kernel/Image-7.3.0-rc4-kdev
+wget -c ${BOARD_GH}/${KERNEL_REPO_LINUX_STABLE}/releases/download/${KERNEL_TAG_LINUX_STABLE}/Image-7.3.0-rc4-kdev
 ls -alh Image-7.3.0-rc4-kdev
 md5sum Image-7.3.0-rc4-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-linux-stable/releases/download/linux_stable_kernel/config-7.3.0-rc4-kdev
+wget -c ${BOARD_GH}/${KERNEL_REPO_LINUX_STABLE}/releases/download/${KERNEL_TAG_LINUX_STABLE}/config-7.3.0-rc4-kdev
 ls -alh config-7.3.0-rc4-kdev
 md5sum config-7.3.0-rc4-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-linux-stable/releases/download/linux_stable_kernel/System.map-7.3.0-rc4-kdev
+wget -c ${BOARD_GH}/${KERNEL_REPO_LINUX_STABLE}/releases/download/${KERNEL_TAG_LINUX_STABLE}/System.map-7.3.0-rc4-kdev
 ls -alh System.map-7.3.0-rc4-kdev
 md5sum System.map-7.3.0-rc4-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-linux-stable/releases/download/linux_stable_kernel/rk3588-bdy-g98.dtb
-ls -alh rk3588-bdy-g98.dtb
-md5sum rk3588-bdy-g98.dtb
+wget -c ${BOARD_GH}/${KERNEL_REPO_LINUX_STABLE}/releases/download/${KERNEL_TAG_LINUX_STABLE}/${BOARD_DTB}
+ls -alh ${BOARD_DTB}
+md5sum ${BOARD_DTB}
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588-linux-stable/releases/download/linux_stable_kernel/kos-7.3.0-rc4-kdev.tar.gz
+wget -c ${BOARD_GH}/${KERNEL_REPO_LINUX_STABLE}/releases/download/${KERNEL_TAG_LINUX_STABLE}/kos-7.3.0-rc4-kdev.tar.gz
 ls -alh kos-7.3.0-rc4-kdev.tar.gz
 md5sum kos-7.3.0-rc4-kdev.tar.gz
 tar -xf kos-7.3.0-rc4-kdev.tar.gz
@@ -144,11 +147,11 @@ fi
 
 # generate boot.img
 dd if=/dev/zero of=boot.img bs=1M count=256
-mkfs.ext2 -U 7A3F0000-0000-446A-8000-702F00006273 -L kdevboot boot.img
+mkfs.ext2 -U ${BOARD_UUID_BOOT} -L kdevboot boot.img
 mount boot.img /mnt
 
 mkdir -p /mnt/dtb
-cp -a rk3588-bdy-g98.dtb /mnt/dtb/
+cp -a ${BOARD_DTB} /mnt/dtb/
 cp -f Image-7.3.0-rc4-kdev /mnt/Image-7.3.0-rc4-kdev
 cp -f config-7.3.0-rc4-kdev /mnt/config-7.3.0-rc4-kdev
 cp -f System.map-7.3.0-rc4-kdev /mnt/System.map-7.3.0-rc4-kdev
@@ -171,14 +174,14 @@ timeout 90
 label l0
 	menu label Linux kernel 7.0-kdev
 	linux Image-7.3.0-rc4-kdev
-	fdt /dtb/rk3588-bdy-g98.dtb
-	append root=PARTUUID=614e0000-0000-4b53-8000-1d28000054a9 rw console=ttyS2,1500000 console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M systemd.mask=systemd-growfs@-.service rockchip.dmc_freq=528000 video=HDMI-A-1:1920x1080@60
+	fdt /dtb/${BOARD_DTB}
+	append root=PARTUUID=${BOARD_PARTUUID} rw console=${BOARD_CONSOLE} console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M systemd.mask=systemd-growfs@-.service rockchip.dmc_freq=528000 video=HDMI-A-1:1920x1080@60
 
 label l0r
 	menu label Linux kernel 7.0-kdev (rescue target)
 	linux vmlinuz
-	fdt /dtb/rk3588-bdy-g98.dtb
-	append root=PARTUUID=614e0000-0000-4b53-8000-1d28000054a9 rw console=ttyS2,1500000 console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M single init=/bin/bash
+	fdt /dtb/${BOARD_DTB}
+	append root=PARTUUID=${BOARD_PARTUUID} rw console=${BOARD_CONSOLE} console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M single init=/bin/bash
 
 EOF
 
@@ -213,16 +216,16 @@ ls -alh ${WORKDIR}/rockchip-tools.git
 
 mkdir -p ${WORKDIR}/release
 mkdir -p ${WORKDIR}/rockdev_img_tmp
-cp -a ${WORKDIR}/rockchip-tools.git/RKDevTool-v3.37-G98-RK3588 \
-  ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588
-mkdir -p ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588/Image/
+cp -a ${WORKDIR}/rockchip-tools.git/${BOARD_RKDEVTOOL_DIR} \
+  ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}
+mkdir -p ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}/Image/
 
-cp -a ${WORKDIR}/rockdev/uboot.img ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588/Image/
-cp -a ${WORKDIR}/rockdev/boot.img ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588/Image/
-cp -a ${WORKDIR}/rockdev/rootfs.img ${WORKDIR}/rockdev_img_tmp/RKDevTool-v3.37-G98-RK3588/Image/
+cp -a ${WORKDIR}/rockdev/uboot.img ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}/Image/
+cp -a ${WORKDIR}/rockdev/boot.img ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}/Image/
+cp -a ${WORKDIR}/rockdev/rootfs.img ${WORKDIR}/rockdev_img_tmp/${BOARD_RKDEVTOOL_DIR}/Image/
 
 cd ${WORKDIR}/rockdev_img_tmp/
-rar a ${WORKDIR}/release/${BUILD_TAG} RKDevTool-v3.37-G98-RK3588
+rar a ${WORKDIR}/release/${BUILD_TAG} ${BOARD_RKDEVTOOL_DIR}
 cd ${WORKDIR}/release/
 sha256sum ${BUILD_TAG}
 

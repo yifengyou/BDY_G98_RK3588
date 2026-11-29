@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/linux-stable.yml'
       - 'kdevbuild/linux_stable_image.sh'
+      - 'kdevbuild/board.env'
 
 env:
   TZ: Asia/Shanghai

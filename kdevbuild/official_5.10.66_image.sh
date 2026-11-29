@@ -2,9 +2,12 @@
 
 set -uxo pipefail
 
+# 板级单点配置：换板适配请改 kdevbuild/board.env（详见 README「换板适配」）
+source "$(dirname "$0")/board.env"
+
 WORKDIR=$(pwd)
 export DEBIAN_FRONTEND=noninteractive
-export BUILD_TAG="BDY_G98_5.10.66_${set_rootfs}"
+export BUILD_TAG="${BOARD_ID_U}_5.10.66_${set_rootfs}"
 
 #==========================================================================#
 #                        init build env                                    #
@@ -75,7 +78,7 @@ cd ${WORKDIR}
 mkdir -p official-rk3588-image
 cd official-rk3588-image
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/official_5.10.66_kernel/uboot.img
+wget -c ${BOARD_RELEASE_BASE}/official_5.10.66_kernel/uboot.img
 ls -alh uboot.img
 mv uboot.img ${WORKDIR}/rockdev/uboot.img
 ls -alh ${WORKDIR}/rockdev/uboot.img
@@ -89,23 +92,23 @@ cd ${WORKDIR}
 mkdir -p official-rk3588-image
 cd official-rk3588-image
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/official_5.10.66_kernel/Image
+wget -c ${BOARD_RELEASE_BASE}/official_5.10.66_kernel/Image
 ls -alh Image
 md5sum Image
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/official_5.10.66_kernel/config-5.10.66-kdev
+wget -c ${BOARD_RELEASE_BASE}/official_5.10.66_kernel/config-5.10.66-kdev
 ls -alh config-5.10.66-kdev
 md5sum config-5.10.66-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/official_5.10.66_kernel/System.map-5.10.66-kdev
+wget -c ${BOARD_RELEASE_BASE}/official_5.10.66_kernel/System.map-5.10.66-kdev
 ls -alh System.map-5.10.66-kdev
 md5sum System.map-5.10.66-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/official_5.10.66_kernel/rk3588-bdy-g98.dtb
-ls -alh rk3588-bdy-g98.dtb
-md5sum rk3588-bdy-g98.dtb
+wget -c ${BOARD_RELEASE_BASE}/official_5.10.66_kernel/${BOARD_DTB}
+ls -alh ${BOARD_DTB}
+md5sum ${BOARD_DTB}
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/official_5.10.66_kernel/kos.tar.gz
+wget -c ${BOARD_RELEASE_BASE}/official_5.10.66_kernel/kos.tar.gz
 ls -alh kos.tar.gz
 md5sum kos.tar.gz
 tar -xf kos.tar.gz
@@ -141,11 +144,11 @@ fi
 
 # generate boot.img
 dd if=/dev/zero of=boot.img bs=1M count=256
-mkfs.ext2 -U 7A3F0000-0000-446A-8000-702F00006273 -L kdevboot boot.img
+mkfs.ext2 -U ${BOARD_UUID_BOOT} -L kdevboot boot.img
 mount boot.img /mnt
 
 mkdir -p /mnt/dtb
-cp -a rk3588-bdy-g98.dtb /mnt/dtb/
+cp -a ${BOARD_DTB} /mnt/dtb/
 cp -f Image /mnt/vmlinuz-5.10.66-kdev
 cp -f config-5.10.66-kdev /mnt/config-5.10.66-kdev
 cp -f System.map-5.10.66-kdev /mnt/System.map-5.10.66-kdev
@@ -169,15 +172,15 @@ label l0
 	menu label Linux kernel 5.10.66-kdev
 	linux vmlinuz-5.10.66-kdev
 	initrd initrd.img-5.10.66-kdev
-	fdt /dtb/rk3588-bdy-g98.dtb
-	append root=PARTUUID=614e0000-0000-4b53-8000-1d28000054a9 rw console=ttyS2,1500000 console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M systemd.mask=systemd-growfs@-.service rockchip.dmc_freq=528000 video=HDMI-A-1:1920x1080@60
+	fdt /dtb/${BOARD_DTB}
+	append root=PARTUUID=${BOARD_PARTUUID} rw console=${BOARD_CONSOLE} console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M systemd.mask=systemd-growfs@-.service rockchip.dmc_freq=528000 video=HDMI-A-1:1920x1080@60
 
 label l0r
 	menu label Linux kernel 5.10.66-kdev (rescue target)
 	linux vmlinuz-5.10.66-kdev
 	initrd initrd.img-5.10.66-kdev
-	fdt /dtb/rk3588-bdy-g98.dtb
-	append root=PARTUUID=614e0000-0000-4b53-8000-1d28000054a9 rw console=ttyS2,1500000 console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M single
+	fdt /dtb/${BOARD_DTB}
+	append root=PARTUUID=${BOARD_PARTUUID} rw console=${BOARD_CONSOLE} console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M single
 
 EOF
 
@@ -228,7 +231,7 @@ ls -alh ${WORKDIR}/rockchip-tools.git
 
 mkdir -p ${WORKDIR}/release
 mkdir -p ${WORKDIR}/rockdev_img_tmp
-cp -a ${WORKDIR}/rockchip-tools.git/RKDevTool-v3.37-G98-RK3588 \
+cp -a ${WORKDIR}/rockchip-tools.git/${BOARD_RKDEVTOOL_DIR} \
   ${WORKDIR}/rockdev_img_tmp/RKDevTool
 mkdir -p ${WORKDIR}/rockdev_img_tmp/RKDevTool/Image/
 

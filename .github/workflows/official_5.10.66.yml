@@ -1,5 +1,11 @@
 name: official kernel 5.10.66
 
+# ⚠️ 官方 BSP 内核源仓 yifengyou/BDY_G98_RK3588-kernel 已删除（GitHub 404），kernel 构建断源。
+# kdevbuild/official_5.10.66_kernel.sh 内置守卫：OFFICIAL_KERNEL_REPO 未设置时报错退出。
+# 恢复方式：仓库 Settings → Secrets and variables → Actions → Variables 添加
+#           OFFICIAL_KERNEL_REPO=<新内核源仓库地址>，再手动触发 workflow_dispatch。
+# image 构建不受影响（内核产物取自本仓 release tag official_5.10.66_kernel 的历史资产）。
+
 on:
   repository_dispatch:
   workflow_dispatch:
@@ -15,6 +21,7 @@ on:
 
 env:
   TZ: Asia/Shanghai
+  OFFICIAL_KERNEL_REPO: ${{ vars.OFFICIAL_KERNEL_REPO }}
 
 jobs:
   build-kernel:

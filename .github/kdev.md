@@ -3,13 +3,14 @@
 ## uboot
 
 * https://github.com/yifengyou/rockchip-uboot-mainline
-    - bdy-g98-only-spi
-    - bdy-g98-only-emmc
+    - bdy-g98
 
 
 * https://github.com/yifengyou/rockchip-uboot-2017
-    - bdy-g98-only-spi
-    - bdy-g98-only-emmc
+    - kdev
+
+
+* https://github.com/yifengyou/rockchip-uboot（BSP v2017.09，已弃用归档：bdy-g98-only-spi 分支未发布产物，tag `bdy-g98-only-spi-uboot` 404）
 
 ## 内核
 

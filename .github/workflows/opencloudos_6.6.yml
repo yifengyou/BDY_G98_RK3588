@@ -8,7 +8,8 @@ on:
       - master
     paths:
       - '.github/workflows/opencloudos_6.6.yml'
-      - 'opencloudos_6.6_image.sh'
+      - 'kdevbuild/opencloudos_6.6_image.sh'
+      - 'kdevbuild/board.env'
 
 
 env:

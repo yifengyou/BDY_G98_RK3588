@@ -1,6 +1,8 @@
-# SPI recovery固件刷写
+# Recovery固件刷写（SPI Nor Flash）
 
 本项目是 **BDY_G98 (RK3588)** 开发板的 U-Boot 引导加载程序适配仓库，基于 Rockchip Linux 官方 U-Boot 进行定制开发。
+
+> 本板出厂标配 SPI Nor Flash 启动（32MB）。SPI Nor Flash 与 eMMC 引脚互斥、物理上二选一，固件仅提供 SPI 单路。
 
 ## 📜 免责声明
 
@@ -43,11 +45,13 @@ USB → NVMe → SATA(SCSI)
 #### 1. 获取uboot镜像和刷机工具
 
 请下载最新发布的 U-Boot 固件包并解压至本地目录（建议路径不含中文或空格）：
-> 🔗 [G98-Recovery_ONLY-SPI.zip](https://github.com/yifengyou/BDY_G98_RK3588/releases/download/spi_recovery/G98-Recovery_ONLY-SPI.zip)
+
+* U-Boot bsp v2017.09 版：[G98-Recovery.zip](https://github.com/yifengyou/BDY_G98_RK3588/releases/download/spi_recovery/G98-Recovery.zip)
+* U-Boot v2026.10 主线版：[G98-Recovery.zip](https://github.com/yifengyou/BDY_G98_RK3588/releases/download/spi_recovery_uboot2026/G98-Recovery.zip)
 
 驱动安装（只需要安装一次，如果已安装可忽略）：
 
-[瑞星微驱动助手](https://github.com/yifengyou/BDY_G98_RK3588/blob/master/recovery/Rockchip_DriverAssitant_v5.12.zip)
+[瑞星微驱动助手](https://github.com/yifengyou/BDY_G98_RK3588/blob/master/recovery_uboot2017/Rockchip_DriverAssitant_v5.12.zip)
 
 驱动工具解压出来，双击打开【DriverInstall】应用程序。
 
@@ -56,7 +60,7 @@ USB → NVMe → SATA(SCSI)
 
 #### 2. **启动工具**
 
-下载并解压 G98-Recovery_ONLY-SPI.zip ，运行解压目录中的 `RKDevTool.exe`。
+下载并解压 G98-Recovery.zip ，运行解压目录中的 `RKDevTool.exe`。
 
 ![](./images/14127566375000.png)
 

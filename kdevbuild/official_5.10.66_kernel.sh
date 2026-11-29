@@ -2,6 +2,9 @@
 
 set -uxo pipefail
 
+# 板级单点配置：换板适配请改 kdevbuild/board.env（详见 README「换板适配」）
+source "$(dirname "$0")/board.env"
+
 WORKDIR=$(pwd)
 export DEBIAN_FRONTEND=noninteractive
 
@@ -48,7 +51,7 @@ mkdir -p ${WORKDIR}/release
 #                        build uboot                                       #
 #==========================================================================#
 cd ${WORKDIR}/
-git clone https://github.com/yifengyou/BDY_G98_RK3588-uboot u-boot.git
+git clone ${BOARD_GH}/${BOARD_UBOOT2017_REPO} u-boot.git
 cd u-boot.git
 ls -alh
 
@@ -71,7 +74,14 @@ md5sum ${WORKDIR}/release/uboot.img
 #                        build kernel                                      #
 #==========================================================================#
 cd ${WORKDIR}
-git clone https://github.com/yifengyou/BDY_G98_RK3588-kernel kernel.git
+# ⚠️ 原内核源仓 BDY_G98_RK3588-kernel 已删除（GitHub 404）。
+# 恢复构建：设置 OFFICIAL_KERNEL_REPO 指向新内核源仓库，再手动触发 workflow_dispatch。
+OFFICIAL_KERNEL_REPO="${OFFICIAL_KERNEL_REPO:-}"
+if [ -z "${OFFICIAL_KERNEL_REPO}" ]; then
+  echo "ERROR: 内核源仓未指定（原 BDY_G98_RK3588-kernel 已删除）。请设置 OFFICIAL_KERNEL_REPO 后重试。" >&2
+  exit 1
+fi
+git clone "${OFFICIAL_KERNEL_REPO}" kernel.git
 cd kernel.git
 ls -alh
 
@@ -136,7 +146,7 @@ make ARCH=arm64 \
   INSTALL_MOD_PATH=$(pwd)/kos \
   modules_install
 
-ls -alh arch/arm64/boot/dts/rockchip/rk3588-bdy-g98.dtb
+ls -alh arch/arm64/boot/dts/rockchip/${BOARD_DTB}
 
 # release kernel image
 ls -alh arch/arm64/boot/Image
@@ -144,9 +154,9 @@ md5sum arch/arm64/boot/Image
 cp -a arch/arm64/boot/Image ${WORKDIR}/release/
 
 # release dtb
-ls -alh arch/arm64/boot/dts/rockchip/rk3588-bdy-g98.dtb
-md5sum arch/arm64/boot/dts/rockchip/rk3588-bdy-g98.dtb
-cp -a arch/arm64/boot/dts/rockchip/rk3588-bdy-g98.dtb ${WORKDIR}/release/
+ls -alh arch/arm64/boot/dts/rockchip/${BOARD_DTB}
+md5sum arch/arm64/boot/dts/rockchip/${BOARD_DTB}
+cp -a arch/arm64/boot/dts/rockchip/${BOARD_DTB} ${WORKDIR}/release/
 
 # release config
 cp .config ${WORKDIR}/release/config-5.10.66-kdev

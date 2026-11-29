@@ -2,12 +2,15 @@
 
 set -euxo pipefail
 
+# 板级单点配置：换板适配请改 kdevbuild/board.env（详见 README「换板适配」）
+source "$(dirname "$0")/board.env"
+
 WORKDIR=$(pwd)
 export DEBIAN_FRONTEND=noninteractive
 
 LOG_FILE="${WORKDIR}/build.log"
 exec > >(tee -a "$LOG_FILE") 2>&1
-export BUILD_TAG="BDY_G98_6.18.y_${set_rootfs}"
+export BUILD_TAG="${BOARD_ID_U}_6.18.y_${set_rootfs}"
 
 #==========================================================================#
 #                        init build env                                    #
@@ -78,7 +81,7 @@ cd ${WORKDIR}
 mkdir -p rockchip-linux_develop-6.1
 cd rockchip-linux_develop-6.1
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/rockchip-linux_develop-6.1_kernel/uboot.img
+wget -c ${BOARD_RELEASE_BASE}/rockchip-linux_develop-6.1_kernel/uboot.img
 ls -alh uboot.img
 mv uboot.img ${WORKDIR}/rockdev/uboot.img
 ls -alh ${WORKDIR}/rockdev/uboot.img
@@ -92,35 +95,35 @@ cd ${WORKDIR}
 mkdir -p rockchip-linux_develop-6.1
 cd rockchip-linux_develop-6.1
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/rockchip-linux_develop-6.1_kernel/Image-develop-6.1-kdev
+wget -c ${BOARD_RELEASE_BASE}/rockchip-linux_develop-6.1_kernel/Image-develop-6.1-kdev
 ls -alh Image-develop-6.1-kdev
 md5sum Image-develop-6.1-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/rockchip-linux_develop-6.1_kernel/config-develop-6.1-kdev
+wget -c ${BOARD_RELEASE_BASE}/rockchip-linux_develop-6.1_kernel/config-develop-6.1-kdev
 ls -alh config-develop-6.1-kdev
 md5sum config-develop-6.1-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/rockchip-linux_develop-6.1_kernel/System.map-develop-6.1-kdev
+wget -c ${BOARD_RELEASE_BASE}/rockchip-linux_develop-6.1_kernel/System.map-develop-6.1-kdev
 ls -alh System.map-develop-6.1-kdev
 md5sum System.map-develop-6.1-kdev
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/rockchip-linux_develop-6.1_kernel/rk3588-bdy-g98.dtb
-ls -alh rk3588-bdy-g98.dtb
-md5sum rk3588-bdy-g98.dtb
+wget -c ${BOARD_RELEASE_BASE}/rockchip-linux_develop-6.1_kernel/${BOARD_DTB}
+ls -alh ${BOARD_DTB}
+md5sum ${BOARD_DTB}
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/rockchip-linux_develop-6.1_kernel/kos-develop-6.1.tar.gz
+wget -c ${BOARD_RELEASE_BASE}/rockchip-linux_develop-6.1_kernel/kos-develop-6.1.tar.gz
 ls -alh kos-develop-6.1.tar.gz
 md5sum kos-develop-6.1.tar.gz
 tar -xf kos-develop-6.1.tar.gz
 du -sh kos
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/rockchip-linux_develop-6.1_kernel/kernel-devel-develop-6.1.tar.gz
+wget -c ${BOARD_RELEASE_BASE}/rockchip-linux_develop-6.1_kernel/kernel-devel-develop-6.1.tar.gz
 ls -alh kernel-devel-develop-6.1.tar.gz
 md5sum kernel-devel-develop-6.1.tar.gz
 tar -xf kernel-devel-develop-6.1.tar.gz
 du -sh kernel-devel
 
-wget -c https://github.com/yifengyou/BDY_G98_RK3588/releases/download/rockchip-linux_develop-6.1_kernel/kernel-headers-develop-6.1.tar.gz
+wget -c ${BOARD_RELEASE_BASE}/rockchip-linux_develop-6.1_kernel/kernel-headers-develop-6.1.tar.gz
 ls -alh kernel-headers-develop-6.1.tar.gz
 md5sum kernel-headers-develop-6.1.tar.gz
 tar -xf kernel-headers-develop-6.1.tar.gz
@@ -199,11 +202,11 @@ umount -l /mnt
 # 生成boot.img
 # ============================================================
 dd if=/dev/zero of=boot.img bs=1M count=256
-mkfs.ext2 -U 7A3F0000-0000-446A-8000-702F00006273 -L kdevboot boot.img
+mkfs.ext2 -U ${BOARD_UUID_BOOT} -L kdevboot boot.img
 mount boot.img /mnt
 
 mkdir -p /mnt/dtb
-cp -a rk3588-bdy-g98.dtb /mnt/dtb/
+cp -a ${BOARD_DTB} /mnt/dtb/
 cp -f Image-develop-6.1-kdev /mnt/vmlinuz-develop-6.1-kdev
 cp -f config-develop-6.1-kdev /mnt/config-develop-6.1-kdev
 cp -f System.map-develop-6.1-kdev /mnt/System.map-develop-6.1-kdev
@@ -227,15 +230,15 @@ label normal
 	menu label Linux kernel develop-6.1-kdev
 	linux vmlinuz-develop-6.1-kdev
 	initrd initrd.img-develop-6.1-kdev
-	fdt /dtb/rk3588-bdy-g98.dtb
-	append root=PARTUUID=614e0000-0000-4b53-8000-1d28000054a9 rw console=ttyS2,1500000 console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M systemd.mask=systemd-growfs@-.service rockchip.dmc_freq=528000 video=HDMI-A-1:1920x1080@60
+	fdt /dtb/${BOARD_DTB}
+	append root=PARTUUID=${BOARD_PARTUUID} rw console=${BOARD_CONSOLE} console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M systemd.mask=systemd-growfs@-.service rockchip.dmc_freq=528000 video=HDMI-A-1:1920x1080@60
 
 label single
 	menu label Linux kernel develop-6.1-kdev (rescue target)
 	linux vmlinuz-develop-6.1-kdev
 	initrd initrd.img-develop-6.1-kdev
-	fdt /dtb/rk3588-bdy-g98.dtb
-	append root=PARTUUID=614e0000-0000-4b53-8000-1d28000054a9 rw console=ttyS2,1500000 console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M single
+	fdt /dtb/${BOARD_DTB}
+	append root=PARTUUID=${BOARD_PARTUUID} rw console=${BOARD_CONSOLE} console=tty1 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory net.ifnames=0 biosdevname=0 level=10 loglevel=10 selinux=0 crashkernel=384M-:128M single
 
 EOF
 
@@ -284,7 +287,7 @@ ls -alh ${WORKDIR}/rockchip-tools.git
 
 mkdir -p ${WORKDIR}/release
 mkdir -p ${WORKDIR}/rockdev_img_tmp
-cp -a ${WORKDIR}/rockchip-tools.git/RKDevTool-v3.37-G98-RK3588 \
+cp -a ${WORKDIR}/rockchip-tools.git/${BOARD_RKDEVTOOL_DIR} \
   ${WORKDIR}/rockdev_img_tmp/RKDevTool
 mkdir -p ${WORKDIR}/rockdev_img_tmp/RKDevTool/Image/
 
